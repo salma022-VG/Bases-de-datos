@@ -1,0 +1,101 @@
+use aerogenerador;
+
+
+-- Datos de la primera tabla Aerogenerador
+INSERT INTO Aerogenerador (Modelo, Potencia_Nominal_kW, Altura_Eje_m, Fecha_Instalacion, Ubicacion, Diametro_Rotor_m)
+VALUES ('Aerogeerador #1', 2300, 80, '2020-03-15', 'Tecnológico de Monterrey, Campus Monterrey', 93);
+
+-- Datos segunda tabla Ubicacion
+INSERT INTO Ubicacion (Latitud, Longitud, ID_Aerogenerador)
+VALUES (25.651400, -100.289000, 1); 
+
+-- Activacion de eventos e mysql
+SET GLOBAL event_scheduler = ON;
+
+-- Datos tercera tabla produccion de energia
+CREATE EVENT IF NOT EXISTS generar_produccion_auto
+ON SCHEDULE EVERY 5 MINUTE
+DO
+  INSERT INTO Produccion_Energia
+  (ID_Aerogenerador, Fecha, Hora, Potencia_Inst_kW, Energia_Generada_kWh, Velocidad_Viento)
+  VALUES
+  (1, CURDATE(), CURTIME(),
+   ROUND(RAND() * (2300-2000) + 2000,2),
+   ROUND(RAND() * (52000-50000) + 50000,2),
+   ROUND(RAND() * (12-5) + 5,2));
+   
+   -- Datos condiciones_ambientales
+   CREATE EVENT IF NOT EXISTS generar_condiciones_auto
+ON SCHEDULE EVERY 10 MINUTE
+DO
+  INSERT INTO Condiciones_Ambientales
+  (ID_Ubicacion, Fecha, Hora, Velocidad_Viento, Direccion_Viento, Temperatura, Humedad_Relativa)
+  VALUES
+  (1, CURDATE(), CURTIME(),
+   ROUND(RAND() * (12-5) + 5,2),
+   ELT(FLOOR(1 + RAND()*4), 'N', 'S', 'E', 'O'),
+   ROUND(RAND() * (35-20) + 20,2),
+   ROUND(RAND() * (80-40) + 40,2));
+   
+   
+-- Datos mantenimiento_fallas
+CREATE EVENT IF NOT EXISTS generar_mantenimiento_auto
+ON SCHEDULE EVERY 1 DAY
+DO
+  INSERT INTO Mantenimiento_Fallas
+  (ID_Aerogenerador, Descripcion, Fecha, Hora, Tiempo_Inactividad_h, Costo_Repacion, Tipo_Mantenimiento)
+  VALUES
+  (1, 'Revisión general automática', CURDATE(), CURTIME(),
+   ROUND(RAND() * (10-1) + 1,2),
+   ROUND(RAND() * (20000-5000) + 5000,2),
+   ELT(FLOOR(1 + RAND()*2), 'Preventivo', 'Correctivo'));
+
+
+SELECT 
+    ID_Aerogenerador, COUNT(*)
+FROM
+    ubicacion
+GROUP BY ID_Aerogenerador
+HAVING COUNT(*) > 1;
+
+
+SELECT *
+FROM ubicacion u
+WHERE ID_Aerogenerador IN (
+  SELECT ID_Aerogenerador
+  FROM ubicacion
+  GROUP BY ID_Aerogenerador
+  HAVING COUNT(*) > 1
+)
+ORDER BY ID_Aerogenerador;
+
+SHOW COLUMNS FROM ubicacion;
+
+
+DELETE u1
+FROM ubicacion u1
+JOIN ubicacion u2
+ON u1.ID_Aerogenerador = u2.ID_Aerogenerador
+AND u1.ID_Ubicacion > u2.ID_Ubicacion;
+
+SELECT ID_Aerogenerador, COUNT(*) AS total
+FROM ubicacion
+GROUP BY ID_Aerogenerador
+HAVING COUNT(*) > 1;
+
+DELETE FROM aerogenerador
+WHERE ID_Aerogenerador = 2;
+
+
+-- Se creo la tabla para recopilacion de datos en colombia
+
+CREATE TABLE Produccion_Energia_Colombia (
+    ID_RegistroCol INT AUTO_INCREMENT PRIMARY KEY,
+    ID_Ubicacion INT NOT NULL,
+    Fecha DATE NOT NULL,
+    Hora TIME NOT NULL,
+    Potencia_Inst_kW DECIMAL(10,2),
+    Energia_Generada_kWh DECIMAL(12,2) NOT NULL,
+    Velocidad_Viento DECIMAL(5,2) NOT NULL,
+    FOREIGN KEY (ID_Ubicacion) REFERENCES Ubicacion(ID_Ubicacion)
+);

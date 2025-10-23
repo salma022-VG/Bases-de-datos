@@ -1,0 +1,198 @@
+use aerogenerador;
+
+
+--Agregamos columna Ciudad en la Produccion_Energia_Colombia
+  ALTER TABLE Produccion_Energia_Colombia
+ADD COLUMN Ciudad VARCHAR(100);
+
+--Agregamos columna Mes en la tabla produccion_Energia
+ALTER TABLE Produccion_Energia
+ADD COLUMN Mes VARCHAR(100) AFTER ID_Aerogenerador;
+
+--Agregamos columna Ciudad en la tabla produccion_Energia
+ALTER TABLE Produccion_Energia
+ADD COLUMN Ciudad VARCHAR(100) AFTER ID_Aerogenerador;
+
+
+--Creamos evento en la tabla de Produccion_Energia (es una actulizacion de la tabla) 
+CREATE EVENT IF NOT EXISTS generar_produccion_auto
+ON SCHEDULE EVERY 5 MINUTE
+DO
+  INSERT INTO Produccion_Energia
+  (ID_Aerogenerador, Ciudad, Fecha, Hora, Potencia_Inst_kW, Energia_Generada_kWh, Velocidad_Viento, Mes)
+  VALUES
+  (1, 'Monterrey', CURDATE(), CURTIME(),
+   ROUND(RAND() * (2300 - 2000) + 2000, 2),
+   ROUND(RAND() * (52000 - 50000) + 50000, 2),
+   ROUND(RAND() * (12 - 5) + 5, 2),
+   DATE_FORMAT(CURDATE(), '%M'));
+
+
+--Actulizamos la columna de de mes y la columna de ciudad en la tabla Produccion_Energia
+UPDATE Produccion_Energia
+SET 
+  Ciudad = 'Monterrey',
+  Mes = CASE FLOOR(RAND(ID_Registro) * 12)
+    WHEN 0 THEN 'Enero'
+    WHEN 1 THEN 'Febrero'
+    WHEN 2 THEN 'Marzo'
+    WHEN 3 THEN 'Abril'
+    WHEN 4 THEN 'Mayo'
+    WHEN 5 THEN 'Junio'
+    WHEN 6 THEN 'Julio'
+    WHEN 7 THEN 'Agosto'
+    WHEN 8 THEN 'Septiembre'
+    WHEN 9 THEN 'Octubre'
+    WHEN 10 THEN 'Noviembre'
+    ELSE 'Diciembre'
+  END;
+
+SET SQL_SAFE_UPDATES = 1;
+
+
+--Colocamos un delimiter se usa para indicar el comienzo y el final de una instrucción o bloque de código
+
+DELIMITER $$
+
+CREATE PROCEDURE generar_datos_colombia()
+BEGIN
+  DECLARE i INT DEFAULT 1;
+
+  WHILE i <= 1000 DO
+    INSERT INTO Produccion_Energia_Colombia
+      (ID_Ubicacion, Ciudad, Fecha, Hora, Potencia_Inst_kW, Energia_Generada_kWh, Velocidad_Viento, Mes)
+    VALUES
+      (1, 'Bogotá', CURDATE(), CURTIME(),
+       ROUND(RAND() * (2500 - 2000) + 2000, 2),
+       ROUND(RAND() * (5000 - 1000) + 1000, 2),
+       ROUND(RAND() * (25 - 5) + 5, 2),
+       DATE_FORMAT(CURDATE(), '%M'));
+    SET i = i + 1;
+  END WHILE;
+END$$
+
+DELIMITER ;
+
+-- Ejecutas el procedimiento:
+CALL generar_datos_colombia();
+
+
+--Generamos datos de mes en la tabla de Produccion_Energia_Colombia
+USE aerogenerador;
+SET SQL_SAFE_UPDATES = 0;
+UPDATE Produccion_Energia_Colombia
+SET Mes = CASE FLOOR(RAND() * 12)
+   WHEN 0 THEN 'Enero'
+   WHEN 1 THEN 'Febrero'
+   WHEN 2 THEN 'Marzo'
+   WHEN 3 THEN 'Abril'
+   WHEN 4 THEN 'Mayo'
+   WHEN 5 THEN 'Junio'
+   WHEN 6 THEN 'Julio'
+   WHEN 7 THEN 'Agosto'
+   WHEN 8 THEN 'Septiembre'
+   WHEN 9 THEN 'Octubre'
+   WHEN 10 THEN 'Noviembre'
+   ELSE 'Diciembre'
+END;
+
+
+SET SQL_SAFE_UPDATES = 1;
+
+--Eliminamos fecha de la tabla produccion_energia_colombia
+ALTER TABLE produccion_energia_colombia
+DROP COLUMN fecha;
+
+
+--Insertamos datos en ubicacion mas especifico la longitud y la latitud de la universidad ucompensar
+INSERT INTO Ubicacion (Latitud, Longitud, ID_Aerogenerador)
+VALUES (4.67609, -74.08724, 2);
+
+--Insertamos la simulacion de un segundo aerogenerador en la tabla Aerogenerador
+INSERT INTO Aerogenerador (Modelo, Potencia_Nominal_kW, Altura_Eje_m, Fecha_Instalacion, Ubicacion, Diametro_Rotor_m)
+VALUES ('Aerogeerador #2 (simulado)', 2600, 10, '2025-09-12', 'Fundacion universitaria Ucompensar', 83);
+
+
+--Actualizamos las ID del segundo aerogenerador
+UPDATE Aerogenerador
+SET Altura_Eje_m = 2
+WHERE ID_Aerogenerador = 2;
+
+
+--Actualizacion de la tabla Ubicacion 
+UPDATE Ubicacion
+SET ID_Ubicacion = 2
+WHERE ID_Ubicacion = 4;
+ALTER TABLE Condiciones_Ambientales
+ADD COLUMN Ciudad VARCHAR(100);
+
+--Actualizamos la tabla  Condiciones_Ambientales en la columna ciudad
+UPDATE  Condiciones_Ambientales
+SET 
+  Ciudad = 'Monterrey';
+  
+
+--Actualizamos la tabla  Condiciones_Ambientales en la columna ciudad
+  UPDATE Aerogenerador
+SET Modelo = "Aerogenerador #2 (simulacion)"
+WHERE ID_Aerogenerador = 2;
+
+--Eliminamos fecha de condiciones_ambientales 
+ALTER TABLE condiciones_ambientales
+DROP COLUMN fecha;
+
+--Agregamos columna en mantenimiento_fallas
+ALTER TABLE mantenimiento_fallas
+ADD COLUMN Mes VARCHAR(100);
+
+--eliminamos facha de la tabla mantenimiento_fallas
+ALTER TABLE mantenimiento_fallas
+DROP COLUMN fecha;
+
+Agregamos datos en la columna de mes en la tabla mantenimiento_fallas y que se completen
+SET SQL_SAFE_UPDATES = 0;
+UPDATE mantenimiento_fallas
+SET Mes = CASE FLOOR(RAND() * 12)
+   WHEN 0 THEN 'Enero'
+   WHEN 1 THEN 'Febrero'
+   WHEN 2 THEN 'Marzo'
+   WHEN 3 THEN 'Abril'
+   WHEN 4 THEN 'Mayo'
+   WHEN 5 THEN 'Junio'
+   WHEN 6 THEN 'Julio'
+   WHEN 7 THEN 'Agosto'
+   WHEN 8 THEN 'Septiembre'
+   WHEN 9 THEN 'Octubre'
+   WHEN 10 THEN 'Noviembre'
+   ELSE 'Diciembre'
+END;
+
+
+--Actualizamos fecha de instalacion del aerogenerador
+  UPDATE Aerogenerador
+SET Fecha_Instalacion = '2020-03-15'
+WHERE ID_Aerogenerador = 2;
+
+
+--Generamos datos en colombia (1000 datos) 
+CREATE PROCEDURE generar_datos_colombia()
+BEGIN
+  DECLARE i INT DEFAULT 1;
+  DECLARE mes_nombre VARCHAR(20);
+
+  WHILE i <= 1000 DO
+    -- Generar un número aleatorio entre 1 y 12 para el mes
+    SET mes_nombre = CASE FLOOR(1 + RAND() * 12)
+      WHEN 1 THEN 'Enero'
+      WHEN 2 THEN 'Febrero'
+      WHEN 3 THEN 'Marzo'
+      WHEN 4 THEN 'Abril'
+      WHEN 5 THEN 'Mayo'
+      WHEN 6 THEN 'Junio'
+      WHEN 7 THEN 'Julio'
+      WHEN 8 THEN 'Agosto'
+      WHEN 9 THEN 'Septiembre'
+      WHEN 10 THEN 'Octubre'
+      WHEN 11 THEN 'Noviembre'
+      ELSE 'Diciembre'
+    END;

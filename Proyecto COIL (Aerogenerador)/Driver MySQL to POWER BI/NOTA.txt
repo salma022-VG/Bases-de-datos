@@ -1,0 +1,5 @@
+En tal caso de que en power BI no se pueda conectar directamente a 
+MySQL con el archivo que se encuentra en la carpeta, en el buscador de
+drivers en Power BI, busca ODBC con ese driver escoges el origen de 
+datos MySQL_PowerBI, escogemos la base de datos que queremos pasar y
+le das en "transformar datos". 

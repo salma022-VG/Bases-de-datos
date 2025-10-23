@@ -1,0 +1,65 @@
+create database Aerogenerador;
+use Aerogenerador;
+
+-- TABLA: Aerogenerador
+CREATE TABLE Aerogenerador (
+    ID_Aerogenerador INT AUTO_INCREMENT PRIMARY KEY,
+    Modelo VARCHAR(100) NOT NULL,
+    Potencia_Nominal_kW DECIMAL(10,2) NOT NULL,
+    Altura_Eje_m DECIMAL(6,2) NOT NULL,
+    Fecha_Instalacion DATE NOT NULL,
+    Ubicacion VARCHAR(150) NOT NULL,
+    Diametro_Rotor_m DECIMAL(6,2) NOT NULL
+);
+
+
+-- TABLA: Ubicacion
+CREATE TABLE Ubicacion (
+    ID_Ubicacion INT AUTO_INCREMENT PRIMARY KEY,
+    Latitud DECIMAL(9,6) NOT NULL,
+    Longitud DECIMAL(9,6) NOT NULL,
+    ID_Aerogenerador INT NOT NULL,
+    FOREIGN KEY (ID_Aerogenerador) REFERENCES Aerogenerador(ID_Aerogenerador)
+);
+
+
+-- TABLA: Produccion de Energia
+CREATE TABLE Produccion_Energia (
+    ID_Registro INT AUTO_INCREMENT PRIMARY KEY,
+    ID_Aerogenerador INT NOT NULL,
+    Fecha DATE NOT NULL,
+    Hora TIME NOT NULL,
+    Potencia_Inst_kW DECIMAL(10,2),
+    Energia_Generada_kWh DECIMAL(12,2) NOT NULL,
+    Velocidad_Viento DECIMAL(5,2) NOT NULL,
+    FOREIGN KEY (ID_Aerogenerador) REFERENCES Aerogenerador(ID_Aerogenerador)
+);
+
+
+-- TABLA: Mantenimiento y Fallas
+CREATE TABLE Mantenimiento_Fallas (
+    ID_Mantenimiento INT AUTO_INCREMENT PRIMARY KEY,
+    ID_Aerogenerador INT NOT NULL,
+    Descripcion VARCHAR(200),
+    Fecha DATE NOT NULL,
+    Hora TIME NOT NULL,
+    Tiempo_Inactividad_h DECIMAL(6,2),
+    Costo_Repacion DECIMAL(12,2),
+    Tipo_Mantenimiento VARCHAR(50),
+    FOREIGN KEY (ID_Aerogenerador) REFERENCES Aerogenerador(ID_Aerogenerador)
+);
+
+
+-- TABLA: Condiciones Ambientales
+CREATE TABLE Condiciones_Ambientales (
+    ID_RegistroClimatico INT AUTO_INCREMENT PRIMARY KEY,
+    ID_Ubicacion INT NOT NULL,
+    Fecha DATE NOT NULL,
+    Hora TIME NOT NULL,
+    Velocidad_Viento DECIMAL(5,2) NOT NULL,
+    Direccion_Viento VARCHAR(50),
+    Temperatura DECIMAL(5,2),
+    Humedad_Relativa DECIMAL(5,2),
+    FOREIGN KEY (ID_Ubicacion) REFERENCES Ubicacion(ID_Ubicacion)
+);
+
